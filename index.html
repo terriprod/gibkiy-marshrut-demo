@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#F3F2EE" />
   <meta name="description" content="Интерактивное демо платформы «Гибкий маршрут РФ»: экран заказа пассажира в стиле Яндекс Go и навигатор водителя с автоматическим перестроением траектории." />
   <meta property="og:title" content="Гибкий маршрут РФ — Интерактивное демо" />
-  <meta property="og:description" content="Заказ поездки и автоматическое перестроение маршрута водителя в реальном времени. 3 транспортных пула, 3 канала вызова." />
+  <meta property="og:description" content="Заказ поездки в стиле Яндекс Go и автоматическое перестроение маршрута водителя в реальном времени." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2321201F'/%3E%3Cpath d='M8 22C8 15 13 15 16 15C19 15 24 15 24 10' stroke='%23FCE000' stroke-width='3.5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%23FFF'/%3E%3Ccircle cx='24' cy='10' r='3' fill='%23FCE000'/%3E%3C/svg%3E" />
   <title>Гибкий маршрут РФ — Интерактивное демо</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body data-theme="day">
-  <!-- Minimal Single-Row Header -->
+  <!-- Desktop Minimal Header (Hidden on mobile in favor of clean floating map controls!) -->
   <header class="topbar">
     <div class="topbar-left">
       <div class="brand-mark" aria-hidden="true">
@@ -33,15 +33,15 @@
 
     <nav class="topbar-actions" aria-label="Сценарии демонстрации">
       <button type="button" class="sim-play-btn" id="btn-auto-sim">
-        <svg id="sim-play-icon" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
           <path d="M2.5 1.8l7.5 4.2-7.5 4.2V1.8z"/>
         </svg>
         <span id="sim-play-label">Симуляция</span>
       </button>
       <span class="sim-step-caption" id="sim-step-caption" hidden></span>
-      <button type="button" class="ghost-action desktop-only" id="sc-concurrent">Попутный заказ</button>
-      <button type="button" class="ghost-action desktop-only" id="sc-senior">Звонок 60+</button>
-      <button type="button" class="ghost-action desktop-only" id="sc-village">Кнопка ФАП</button>
+      <button type="button" class="ghost-action" id="sc-concurrent">Попутный заказ</button>
+      <button type="button" class="ghost-action" id="sc-senior">Звонок 60+</button>
+      <button type="button" class="ghost-action" id="sc-village">Кнопка ФАП</button>
     </nav>
 
     <div class="topbar-right">
@@ -58,7 +58,7 @@
       <div class="sim-mini-controls">
         <button type="button" class="mini-ctrl" id="btn-speed" aria-label="Скорость симуляции">1×</button>
         <button type="button" class="mini-ctrl" id="btn-pause" aria-label="Пауза">
-          <svg id="icon-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
             <rect x="2.2" y="1.8" width="2.6" height="8.4" rx="0.8"/>
             <rect x="7.2" y="1.8" width="2.6" height="8.4" rx="0.8"/>
           </svg>
@@ -73,26 +73,41 @@
     </div>
   </header>
 
-  <!-- Mobile View Mode Switcher (Hidden on Desktop) -->
-  <div class="mobile-view-bar" role="tablist" aria-label="Режим отображения на телефоне">
-    <button type="button" role="tab" aria-selected="true" class="mv-btn is-active" data-mview="split">Общий вид</button>
-    <button type="button" role="tab" aria-selected="false" class="mv-btn" data-mview="passenger">Пассажир</button>
-    <button type="button" role="tab" aria-selected="false" class="mv-btn" data-mview="driver">Водитель</button>
+  <!-- Mobile Floating Top Bar (Over full-bleed map, native Yandex Go feel!) -->
+  <div class="mobile-float-bar" aria-label="Переключатель режима">
+    <div class="m-role-switch" role="tablist" aria-label="Экран пассажира или водителя">
+      <button type="button" role="tab" aria-selected="true" class="m-role-btn is-active" data-mview="passenger">Пассажир</button>
+      <button type="button" role="tab" aria-selected="false" class="m-role-btn" data-mview="driver">
+        <span>Водитель</span>
+        <span class="m-driver-badge" id="m-driver-badge" hidden></span>
+      </button>
+    </div>
+
+    <div class="m-float-right">
+      <button type="button" class="m-icon-pill m-icon-pill--sim" id="btn-mobile-sim" aria-label="Автосимуляция">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.8l7.5 4.2-7.5 4.2V1.8z"/></svg>
+        <span id="m-sim-label">Демо</span>
+      </button>
+      <button type="button" class="m-icon-pill" id="btn-mobile-theme" aria-label="День или вечер">Вечер</button>
+      <button type="button" class="m-icon-pill" id="btn-mobile-stats" aria-label="Сводка экономики">
+        <span id="m-kpi-short">−28%</span>
+      </button>
+    </div>
   </div>
 
-  <!-- Mobile Live Step Banner (Only shown during Auto-Simulation on phones) -->
-  <div class="mobile-sim-banner" id="mobile-sim-banner" hidden aria-live="polite"></div>
+  <!-- Mobile Live Auto-Sim Step Pill -->
+  <div class="mobile-sim-toast" id="mobile-sim-banner" hidden aria-live="polite"></div>
 
-  <!-- Main Clean Dual-Device Workspace -->
-  <main class="workspace" id="workspace" data-mobile-view="split">
-    <!-- LEFT: PASSENGER DEVICE (Authentic Yandex Go Minimalism) -->
+  <!-- Main Workspace: Desktop Side-by-Side / Mobile Full-Bleed Role View (Default: Passenger) -->
+  <main class="workspace" id="workspace" data-mobile-view="passenger">
+    <!-- LEFT / MOBILE DEFAULT: PASSENGER APP (Authentic Step-by-Step Yandex Go) -->
     <section class="device-passenger" aria-label="Приложение пассажира">
       <div class="phone-surface">
-        <!-- Upper Interactive Map -->
+        <!-- Full-Bleed Yandex Go Interactive Map -->
         <div class="phone-map">
-          <canvas id="pax-map-canvas" aria-label="Карта маршрута пассажира"></canvas>
+          <canvas id="pax-map-canvas" aria-label="Интерактивная карта маршрута"></canvas>
 
-          <!-- Minimal Floating Status Header -->
+          <!-- Desktop-only phone top overlay (hidden on real mobile where floating bar lives) -->
           <div class="phone-top-overlay">
             <span class="phone-clock" id="phone-time">11:30</span>
             <div class="channel-seg" role="tablist" aria-label="Канал вызова">
@@ -103,19 +118,21 @@
           </div>
         </div>
 
-        <!-- Bottom Sheet: App Channel -->
+        <!-- Bottom Sheet: App Channel (True 3-Step Yandex Go Flow!) -->
         <div class="y-sheet" id="panel-channel-app">
-          <div class="y-sheet-head-row">
-            <div class="y-grabber" aria-hidden="true"></div>
-            <div class="mobile-ch-inline" role="tablist" aria-label="Канал вызова на телефоне">
-              <button type="button" role="tab" aria-selected="true" class="mch-btn is-active" data-channel="app">Go</button>
-              <button type="button" role="tab" aria-selected="false" class="mch-btn" data-channel="phone">8-800</button>
-              <button type="button" role="tab" aria-selected="false" class="mch-btn" data-channel="button">ФАП</button>
-            </div>
-          </div>
+          <div class="y-grabber" aria-hidden="true"></div>
 
-          <!-- Order Builder -->
-          <div id="pax-order-builder" class="y-builder">
+          <!-- STEP 1: Choose Addresses («Куда едем?») -->
+          <div id="pax-step-address" class="y-step">
+            <div class="y-step1-head">
+              <span class="y-greeting">Куда поедем?</span>
+              <div class="mobile-ch-pills" role="tablist" aria-label="Канал вызова">
+                <button type="button" role="tab" aria-selected="true" class="mch-btn is-active" data-channel="app">Go</button>
+                <button type="button" role="tab" aria-selected="false" class="mch-btn" data-channel="phone">8-800</button>
+                <button type="button" role="tab" aria-selected="false" class="mch-btn" data-channel="button">ФАП</button>
+              </div>
+            </div>
+
             <div class="y-route-box">
               <div class="y-field">
                 <span class="y-pin y-pin--a" aria-hidden="true"></span>
@@ -137,52 +154,76 @@
               </div>
             </div>
 
+            <!-- Yandex Go Quick Destination Chips (1-tap!) -->
+            <div class="y-quick-dests" aria-label="Популярные направления">
+              <button type="button" class="y-qchip" data-dest="center">МФЦ</button>
+              <button type="button" class="y-qchip" data-dest="clinic">Поликлиника</button>
+              <button type="button" class="y-qchip" data-dest="plant">Завод КПП-1</button>
+              <button type="button" class="y-qchip" data-dest="berezovka">с. Берёзовка</button>
+            </div>
+
+            <button type="button" class="y-cta" id="btn-next-tariff">
+              <span>Выбрать тариф</span>
+              <span class="y-cta-price" id="step1-eta-preview">~6 мин</span>
+            </button>
+          </div>
+
+          <!-- STEP 2: Tariff, Payment & Order Confirmation -->
+          <div id="pax-step-tariff" class="y-step" hidden>
+            <div class="y-step2-bar">
+              <button type="button" class="y-back-btn" id="btn-back-address" aria-label="Изменить адреса">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6"/>
+                </svg>
+              </button>
+              <div class="y-route-summary">
+                <strong id="step2-route-title">Северный → МФЦ</strong>
+                <span id="est-walk-chip">210 м до остановки</span>
+              </div>
+            </div>
+
             <!-- Yandex Go Style Tariff Cards -->
-            <div class="y-tariffs" role="radiogroup" aria-label="Тариф">
+            <div class="y-tariffs" role="radiogroup" aria-label="Тариф и способ оплаты">
               <button type="button" class="y-tariff is-selected" id="fare-regular" data-fare="regular" aria-pressed="true">
-                <div class="y-tariff-icon" aria-hidden="true">
-                  <svg width="26" height="16" viewBox="0 0 28 16" fill="none">
+                <div class="y-tariff-top">
+                  <svg width="26" height="16" viewBox="0 0 28 16" fill="none" aria-hidden="true">
                     <rect x="1" y="3" width="24" height="10" rx="3.5" fill="#21201F"/>
                     <rect x="17" y="5" width="5.5" height="4" rx="1" fill="#FCE000"/>
                     <circle cx="6.5" cy="13" r="2.3" fill="#21201F" stroke="#FFFFFF" stroke-width="1.2"/>
                     <circle cx="19.5" cy="13" r="2.3" fill="#21201F" stroke="#FFFFFF" stroke-width="1.2"/>
                   </svg>
+                  <span class="y-tariff-pay">СБП · Мир</span>
                 </div>
                 <span class="y-tariff-name">Обычный</span>
                 <span class="y-tariff-price">40 ₽</span>
               </button>
 
               <button type="button" class="y-tariff" id="fare-social" data-fare="social" aria-pressed="false">
-                <div class="y-tariff-icon" aria-hidden="true">
-                  <svg width="24" height="16" viewBox="0 0 24 16" fill="none">
+                <div class="y-tariff-top">
+                  <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
                     <rect x="1" y="1.5" width="22" height="13" rx="3" stroke="#21201F" stroke-width="1.6"/>
                     <path d="M1 6h22" stroke="#21201F" stroke-width="1.5"/>
-                    <rect x="4" y="9.5" width="6" height="2" rx="1" fill="#14A66B"/>
+                    <rect x="4" y="9.5" width="6" height="2" rx="1" fill="#129665"/>
                   </svg>
+                  <span class="y-tariff-pay">Льгота РФ</span>
                 </div>
                 <span class="y-tariff-name">Соцкарта</span>
                 <span class="y-tariff-price y-tariff-price--free">0 ₽</span>
               </button>
             </div>
 
-            <!-- Quiet Meta Row: Passengers + Walk Distance -->
-            <div class="y-meta-row">
-              <div class="y-stepper">
-                <button type="button" class="y-step-btn" id="btn-pax-minus" aria-label="Меньше пассажиров">−</button>
-                <span class="y-step-text"><strong id="pax-count-val">1</strong> пасс.</span>
-                <button type="button" class="y-step-btn" id="btn-pax-plus" aria-label="Больше пассажиров">+</button>
-              </div>
-              <span class="y-walk-info" id="est-walk-chip">210 м до остановки</span>
-            </div>
-
-            <!-- Quiet Pool Dispatch Summary Line -->
+            <!-- Quiet Dispatch Match + Passenger Count -->
             <div class="y-match-line" id="pool-preview-card" data-pool="A">
               <span class="y-match-dot" aria-hidden="true"></span>
               <div class="y-match-text">
                 <strong id="est-pool-badge">Пул А · ПАЗ «Стальмаш»</strong>
                 <span id="est-reason">Подача ~4 мин · в пути 6 мин</span>
               </div>
-              <span class="y-match-eta" id="est-eta">4 мин</span>
+              <div class="y-stepper">
+                <button type="button" class="y-step-btn" id="btn-pax-minus" aria-label="Меньше пассажиров">−</button>
+                <span class="y-step-text" id="pax-count-val">1</span>
+                <button type="button" class="y-step-btn" id="btn-pax-plus" aria-label="Больше пассажиров">+</button>
+              </div>
             </div>
 
             <!-- Signature Yandex Yellow Primary CTA -->
@@ -192,7 +233,7 @@
             </button>
           </div>
 
-          <!-- Active Ride Tracking Sheet (Yandex Go Live Trip Style) -->
+          <!-- STEP 3: Active Ride Tracking (Live approaching vehicle + jump to Driver View!) -->
           <div id="pax-active-ride" class="y-active" hidden>
             <div class="y-active-head" aria-live="polite">
               <div>
@@ -216,7 +257,7 @@
             <div class="y-active-stops">
               <div class="y-as-row">
                 <span class="y-pin y-pin--a"></span>
-                <span class="y-as-name" id="active-from-name">мкр. Северный</span>
+                <span class="y-as-name" id="active-from-name">Северный</span>
                 <span class="y-as-meta" id="active-walk-hint">210 м пешком</span>
               </div>
               <div class="y-as-row">
@@ -233,10 +274,13 @@
 
             <div class="y-active-actions">
               <button type="button" class="y-cta y-cta--compact" id="btn-add-another-order">
-                <span>Добавить попутчика</span>
+                <span>+ Попутчик</span>
+              </button>
+              <button type="button" class="y-btn-driver-jump" id="btn-jump-driver">
+                Экран водителя →
               </button>
               <button type="button" class="y-btn-secondary" id="btn-back-to-builder">
-                Новый заказ
+                Новый
               </button>
             </div>
           </div>
@@ -244,21 +288,21 @@
 
         <!-- Alt Channel: 8-800 Voice Order (60+) -->
         <div class="y-sheet y-sheet--alt" id="panel-channel-phone" hidden>
-          <div class="y-sheet-head-row">
-            <div class="y-grabber" aria-hidden="true"></div>
-            <div class="mobile-ch-inline" role="tablist" aria-label="Канал вызова на телефоне">
+          <div class="y-grabber" aria-hidden="true"></div>
+          <div class="y-step1-head">
+            <span class="alt-kicker">Бесплатно · 8-800-220-40-40</span>
+            <div class="mobile-ch-pills" role="tablist" aria-label="Канал вызова">
               <button type="button" role="tab" aria-selected="false" class="mch-btn" data-channel="app">Go</button>
               <button type="button" role="tab" aria-selected="true" class="mch-btn is-active" data-channel="phone">8-800</button>
               <button type="button" role="tab" aria-selected="false" class="mch-btn" data-channel="button">ФАП</button>
             </div>
           </div>
           <div class="alt-head">
-            <span class="alt-kicker">Бесплатный номер 8-800-220-40-40</span>
-            <h2>Заказ с кнопочного телефона</h2>
-            <p>Голосовой помощник принимает заявку без смартфона и передаёт её в тот же алгоритм маршрутизации.</p>
+            <h2>Заказ с кнопочного телефона (60+)</h2>
+            <p>Голосовой помощник принимает заявку без смартфона и передаёт её в общий алгоритм маршрутизации.</p>
           </div>
           <div class="alt-dialog">
-            <div class="alt-msg">«Назовите остановку и пункт назначения»</div>
+            <div class="alt-msg">«Назовите остановку и куда едете»</div>
             <div class="alt-msg alt-msg--user">«С Набережной до Поликлиники, по соцкарте»</div>
             <div class="alt-msg">«Принято. Проезд 0 ₽, подача ~5 мин»</div>
           </div>
@@ -270,21 +314,21 @@
 
         <!-- Alt Channel: Rural FAP Call Terminal -->
         <div class="y-sheet y-sheet--alt" id="panel-channel-button" hidden>
-          <div class="y-sheet-head-row">
-            <div class="y-grabber" aria-hidden="true"></div>
-            <div class="mobile-ch-inline" role="tablist" aria-label="Канал вызова на телефоне">
+          <div class="y-grabber" aria-hidden="true"></div>
+          <div class="y-step1-head">
+            <span class="alt-kicker">Терминал в ФАП и поликлинике</span>
+            <div class="mobile-ch-pills" role="tablist" aria-label="Канал вызова">
               <button type="button" role="tab" aria-selected="false" class="mch-btn" data-channel="app">Go</button>
               <button type="button" role="tab" aria-selected="false" class="mch-btn" data-channel="phone">8-800</button>
               <button type="button" role="tab" aria-selected="true" class="mch-btn is-active" data-channel="button">ФАП</button>
             </div>
           </div>
           <div class="alt-head">
-            <span class="alt-kicker">Терминал в ФАП и поликлинике</span>
             <h2>Физическая кнопка вызова</h2>
-            <p>Для 1–2 пассажиров из дальнего села система назначает ФГИС «Такси» по автобусному тарифу вместо пустого автобуса.</p>
+            <p>Для 1–2 человек из дальнего села система назначает ФГИС «Такси» по цене автобуса вместо пустого рейса.</p>
           </div>
           <div class="fap-box">
-            <div class="fap-row"><span>Точка</span><strong>с. Берёзовка (ФАП)</strong></div>
+            <div class="fap-row"><span>Откуда</span><strong>с. Берёзовка (ФАП)</strong></div>
             <div class="fap-row"><span>Куда</span><strong>Центральная поликлиника</strong></div>
             <div class="fap-row"><span>Тариф</span><strong>40 ₽ / Соцкарта 0 ₽</strong></div>
           </div>
@@ -296,7 +340,7 @@
       </div>
     </section>
 
-    <!-- RIGHT: DRIVER NAVIGATOR (Full-Bleed Yandex Pro / Navigator Style) -->
+    <!-- RIGHT / MOBILE SECOND TAB: FULL-BLEED DRIVER NAVIGATOR (Yandex Pro) -->
     <section class="device-driver" aria-label="Навигатор водителя">
       <div class="driver-surface">
         <!-- 100% Full-Bleed Interactive Map -->
@@ -315,7 +359,7 @@
           </div>
         </div>
 
-        <!-- Floating Top-Right: Clean Pool Switcher + Camera Follow -->
+        <!-- Floating Pool Switcher + Camera Follow -->
         <div class="driver-top-right">
           <div class="pool-seg" role="tablist" aria-label="Выбор машины">
             <button type="button" role="tab" aria-selected="true" class="pool-btn is-active" data-pool="A" id="tab-pool-A">
@@ -330,19 +374,19 @@
             </button>
             <button type="button" role="tab" aria-selected="false" class="pool-btn" data-pool="C" id="tab-pool-C">
               <span class="p-dot p-dot--c"></span>
-              <span>ФГИС Такси</span>
+              <span>Такси</span>
               <span class="p-cnt" id="count-pool-C">0</span>
             </button>
           </div>
 
-          <button type="button" class="follow-btn" id="btn-follow-cam" aria-pressed="false" title="Следить за автомобилем">
+          <button type="button" class="follow-btn" id="btn-follow-cam" aria-pressed="false" title="Следить за автомобилем" aria-label="Следить за автомобилем">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="3 11 22 2 13 21 11 13 3 11"/>
             </svg>
           </button>
         </div>
 
-        <!-- Floating Dynamic Reroute Notification (Appears only on automatic trajectory change) -->
+        <!-- Floating Dynamic Reroute Notification -->
         <div class="reroute-pill" id="reroute-toast" role="status" aria-live="polite" hidden>
           <span class="reroute-bar" aria-hidden="true"></span>
           <div class="reroute-copy">
@@ -351,12 +395,15 @@
           </div>
         </div>
 
-        <!-- Floating Bottom Yandex Pro Driver Strip -->
+        <!-- Floating Bottom Yandex Pro Driver Dock -->
         <div class="driver-dock">
           <div class="dock-left">
-            <div class="dock-veh">
-              <strong id="drv-vehicle-name">ПАЗ Вектор Next</strong>
-              <span class="dock-meta" id="drv-vehicle-meta">А 412 ЕК 52 · Завод «Стальмаш» · 0 / 18 мест</span>
+            <div class="dock-veh-row">
+              <div class="dock-veh">
+                <strong id="drv-vehicle-name">ПАЗ Вектор Next</strong>
+                <span class="dock-meta" id="drv-vehicle-meta">А 412 ЕК 52 · Завод «Стальмаш» · 0 / 18 мест</span>
+              </div>
+              <button type="button" class="dock-reroute-btn" id="btn-drv-reroute">+ Попутный</button>
             </div>
             <div class="dock-queue" id="drv-stop-queue" aria-live="polite">
               <span class="dock-empty">Свободен на линии</span>
@@ -384,7 +431,7 @@
     </section>
   </main>
 
-  <!-- Minimal Native Modal Dialog for Detailed Economics, Legal & Dispatcher Log -->
+  <!-- Minimal Native Modal Dialog for Detailed Economics & Dispatcher Log -->
   <dialog id="stats-dialog" class="stats-dialog" closedby="any">
     <div class="dialog-head">
       <div>

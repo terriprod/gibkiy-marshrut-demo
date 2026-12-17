@@ -1,5 +1,7 @@
 /**
- * Minimalist Controller for "Гибкий маршрут РФ" (Yandex Go + Yandex Pro)
+ * Controller for "Гибкий маршрут РФ"
+ * Authentic 3-Step Yandex Go Passenger Flow (Addresses -> Tariff & Pay -> Active Ride)
+ * + Full-Bleed Yandex Pro Driver Navigator + Touch Pan + Mobile Role Switching
  */
 
 import { VIRTUAL_STOPS, STOP_BY_ID, findShortestPath } from './cityGraph.js';
@@ -27,12 +29,13 @@ class DemoApp {
       selectedToId: 'center',
       fareType: 'regular',
       paxCount: 1,
+      paxStep: 'address', // 'address' | 'tariff' | 'active'
       activeChannel: 'app',
       focusedPool: 'A',
       followCamera: false,
       userActiveOrder: null,
       previewPathNodes: [],
-      mapClickMode: 'from'
+      mapClickMode: 'to'
     };
 
     this.sim = new DRTSimulation((eventType, payload) => this.handleSimEvent(eventType, payload));
@@ -42,6 +45,8 @@ class DemoApp {
     this._cacheDOM();
     this._populateStopSelects();
     this._bindEvents();
+    this._bindMapPointerGestures(this.dom.paxCanvas, this.paxRenderer);
+    this._bindMapPointerGestures(this.dom.driverCanvas, this.driverRenderer);
     this._recomputeEstimate();
     this._syncUI();
 
@@ -51,19 +56,22 @@ class DemoApp {
 
   _cacheDOM() {
     this.dom = {
-      // Topbar & stats dialog
+      // Desktop topbar & stats dialog
       kpiSavingsShort: document.getElementById('kpi-savings-short'),
+      mKpiShort: document.getElementById('m-kpi-short'),
       kpiWait: document.getElementById('kpi-wait'),
       kpiCorp: document.getElementById('kpi-corp'),
       kpiSavings: document.getElementById('kpi-savings'),
       kpiGlonass: document.getElementById('kpi-glonass'),
       statsDialog: document.getElementById('stats-dialog'),
       btnOpenStats: document.getElementById('btn-open-stats'),
+      btnMobileStats: document.getElementById('btn-mobile-stats'),
       dispatchLogList: document.getElementById('dispatch-log-list'),
 
       phoneTime: document.getElementById('phone-time'),
       btnModeDay: document.getElementById('btn-mode-day'),
       btnModeEvening: document.getElementById('btn-mode-evening'),
+      btnMobileTheme: document.getElementById('btn-mobile-theme'),
       btnSpeed: document.getElementById('btn-speed'),
       btnPause: document.getElementById('btn-pause'),
       btnReset: document.getElementById('btn-reset'),
@@ -72,13 +80,31 @@ class DemoApp {
       scSenior: document.getElementById('sc-senior'),
       scVillage: document.getElementById('sc-village'),
       btnAutoSim: document.getElementById('btn-auto-sim'),
+      btnMobileSim: document.getElementById('btn-mobile-sim'),
       simPlayLabel: document.getElementById('sim-play-label'),
+      mSimLabel: document.getElementById('m-sim-label'),
       simStepCaption: document.getElementById('sim-step-caption'),
+      mobileSimBanner: document.getElementById('mobile-sim-banner'),
 
-      // Passenger screen
+      // Mobile role switching
+      workspace: document.getElementById('workspace'),
+      mobileRoleBtns: Array.from(document.querySelectorAll('.m-role-btn')),
+      mDriverBadge: document.getElementById('m-driver-badge'),
+
+      // Passenger steps
+      paxCanvas: document.getElementById('pax-map-canvas'),
+      paxStepAddress: document.getElementById('pax-step-address'),
+      paxStepTariff: document.getElementById('pax-step-tariff'),
+      paxActiveRide: document.getElementById('pax-active-ride'),
       selectFrom: document.getElementById('select-from'),
       selectTo: document.getElementById('select-to'),
       btnSwap: document.getElementById('btn-swap-stops'),
+      quickDestBtns: Array.from(document.querySelectorAll('.y-qchip')),
+      btnNextTariff: document.getElementById('btn-next-tariff'),
+      step1EtaPreview: document.getElementById('step1-eta-preview'),
+      btnBackAddress: document.getElementById('btn-back-address'),
+      step2RouteTitle: document.getElementById('step2-route-title'),
+
       fareRegular: document.getElementById('fare-regular'),
       fareSocial: document.getElementById('fare-social'),
       btnPaxMinus: document.getElementById('btn-pax-minus'),
@@ -87,15 +113,12 @@ class DemoApp {
       estWalkChip: document.getElementById('est-walk-chip'),
       poolPreviewCard: document.getElementById('pool-preview-card'),
       estPoolBadge: document.getElementById('est-pool-badge'),
-      estEta: document.getElementById('est-eta'),
       estReason: document.getElementById('est-reason'),
       btnOrderRide: document.getElementById('btn-order-ride'),
       ctaLabel: document.getElementById('cta-label'),
       ctaPrice: document.getElementById('cta-price'),
 
-      // Passenger active ride
-      paxOrderBuilder: document.getElementById('pax-order-builder'),
-      paxActiveRide: document.getElementById('pax-active-ride'),
+      // Active ride
       activeStatusPill: document.getElementById('active-status-pill'),
       activeEtaBig: document.getElementById('active-eta-big'),
       activePoolBadge: document.getElementById('active-pool-badge'),
@@ -109,14 +132,12 @@ class DemoApp {
       activeGlonassStrip: document.getElementById('active-glonass-strip'),
       activeGlonassText: document.getElementById('active-glonass-text'),
       btnAddAnotherOrder: document.getElementById('btn-add-another-order'),
+      btnJumpDriver: document.getElementById('btn-jump-driver'),
       btnBackToBuilder: document.getElementById('btn-back-to-builder'),
 
-      // Alt channels & mobile view switcher
+      // Channels
       channelTabs: Array.from(document.querySelectorAll('.ch-btn')),
       mobileChannelTabs: Array.from(document.querySelectorAll('.mch-btn')),
-      mobileViewTabs: Array.from(document.querySelectorAll('.mv-btn')),
-      workspace: document.getElementById('workspace'),
-      mobileSimBanner: document.getElementById('mobile-sim-banner'),
       panelApp: document.getElementById('panel-channel-app'),
       panelPhone: document.getElementById('panel-channel-phone'),
       panelButton: document.getElementById('panel-channel-button'),
@@ -130,6 +151,7 @@ class DemoApp {
       countPoolC: document.getElementById('count-pool-C'),
       driverCanvas: document.getElementById('driver-map-canvas'),
       btnFollowCam: document.getElementById('btn-follow-cam'),
+      btnDrvReroute: document.getElementById('btn-drv-reroute'),
       navArrow: document.getElementById('nav-arrow'),
       navDist: document.getElementById('nav-dist'),
       navInstr: document.getElementById('nav-instr'),
@@ -162,18 +184,84 @@ class DemoApp {
     this.dom.selectTo.value = this.state.selectedToId;
   }
 
+  _setMobileView(view) {
+    this.dom.workspace.dataset.mobileView = view;
+    this.dom.mobileRoleBtns.forEach(btn => {
+      const active = btn.dataset.mview === view;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    if (view === 'driver') {
+      this.dom.mDriverBadge.hidden = true;
+      this.driverRenderer.resetPan();
+    } else {
+      this.paxRenderer.resetPan();
+    }
+  }
+
+  _setPaxStep(step) {
+    this.state.paxStep = step;
+    this.dom.paxStepAddress.hidden = step !== 'address';
+    this.dom.paxStepTariff.hidden = step !== 'tariff';
+    this.dom.paxActiveRide.hidden = step !== 'active';
+    this.paxRenderer.resetPan();
+    if (step !== 'active') {
+      this._recomputeEstimate();
+    }
+  }
+
+  _switchChannel(ch) {
+    this.state.activeChannel = ch;
+    this.dom.channelTabs.forEach(t => {
+      const active = t.dataset.channel === ch;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
+    this.dom.mobileChannelTabs.forEach(t => {
+      const active = t.dataset.channel === ch;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
+    this.dom.panelApp.hidden = ch !== 'app';
+    this.dom.panelPhone.hidden = ch !== 'phone';
+    this.dom.panelButton.hidden = ch !== 'button';
+  }
+
+  _setTimeMode(mode) {
+    document.body.dataset.theme = mode;
+    this.dom.btnModeDay.classList.toggle('is-active', mode === 'day');
+    this.dom.btnModeEvening.classList.toggle('is-active', mode === 'evening');
+    this.dom.btnMobileTheme.textContent = mode === 'day' ? 'Вечер' : 'День';
+    this.sim.setTimeMode(mode);
+    if (mode === 'evening' && this.state.focusedPool === 'A') {
+      this._focusPool('B');
+    }
+    this._recomputeEstimate();
+    this._syncUI();
+  }
+
   _bindEvents() {
-    this.dom.btnOpenStats.addEventListener('click', () => {
+    const openStats = () => {
       this._syncLog();
       this.dom.statsDialog.showModal();
-    });
+    };
+    this.dom.btnOpenStats.addEventListener('click', openStats);
+    this.dom.btnMobileStats.addEventListener('click', openStats);
 
+    // Mobile role switcher (Пассажир | Водитель)
+    this.dom.mobileRoleBtns.forEach(btn => {
+      btn.addEventListener('click', () => this._setMobileView(btn.dataset.mview));
+    });
+    this.dom.btnJumpDriver.addEventListener('click', () => this._setMobileView('driver'));
+
+    // Step 1: Addresses & Quick Chips
     this.dom.selectFrom.addEventListener('change', () => {
       this.state.selectedFromId = this.dom.selectFrom.value;
       if (this.state.selectedFromId === this.state.selectedToId) {
         this.state.selectedToId = VIRTUAL_STOPS.find(s => s.id !== this.state.selectedFromId).id;
         this.dom.selectTo.value = this.state.selectedToId;
       }
+      this.paxRenderer.resetPan();
       this._recomputeEstimate();
     });
 
@@ -183,6 +271,7 @@ class DemoApp {
         this.state.selectedFromId = VIRTUAL_STOPS.find(s => s.id !== this.state.selectedToId).id;
         this.dom.selectFrom.value = this.state.selectedFromId;
       }
+      this.paxRenderer.resetPan();
       this._recomputeEstimate();
     });
 
@@ -192,9 +281,28 @@ class DemoApp {
       this.state.selectedToId = tmp;
       this.dom.selectFrom.value = this.state.selectedFromId;
       this.dom.selectTo.value = this.state.selectedToId;
+      this.paxRenderer.resetPan();
       this._recomputeEstimate();
     });
 
+    this.dom.quickDestBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dest = btn.dataset.dest;
+        if (dest === this.state.selectedFromId) {
+          this.state.selectedFromId = VIRTUAL_STOPS.find(s => s.id !== dest).id;
+          this.dom.selectFrom.value = this.state.selectedFromId;
+        }
+        this.state.selectedToId = dest;
+        this.dom.selectTo.value = dest;
+        this._recomputeEstimate();
+        this._setPaxStep('tariff');
+      });
+    });
+
+    this.dom.btnNextTariff.addEventListener('click', () => this._setPaxStep('tariff'));
+    this.dom.btnBackAddress.addEventListener('click', () => this._setPaxStep('address'));
+
+    // Step 2: Tariff & Payment
     [this.dom.fareRegular, this.dom.fareSocial].forEach(btn => {
       btn.addEventListener('click', () => {
         this.state.fareType = btn.dataset.fare;
@@ -236,63 +344,45 @@ class DemoApp {
         this.state.userActiveOrder = order;
         this.state.previewPathNodes = [];
         this._focusPool(order.pool);
-        this._showActiveRidePanel(true);
+        this._setPaxStep('active');
+        if (this.dom.workspace.dataset.mobileView === 'passenger') {
+          this.dom.mDriverBadge.hidden = false;
+        }
         this._syncUI();
       }
     });
 
-    this.dom.btnAddAnotherOrder.addEventListener('click', () => {
+    // Step 3: Active Ride actions
+    const triggerReroute = () => {
       const ord = this.sim.triggerConcurrentRerouteDemo(this.state.focusedPool);
-      if (ord) this._focusPool(ord.pool);
+      if (ord) {
+        this._focusPool(ord.pool);
+        if (this.dom.workspace.dataset.mobileView === 'passenger') {
+          this.dom.mDriverBadge.hidden = false;
+        }
+      }
       this._syncUI();
-    });
+    };
+    this.dom.btnAddAnotherOrder.addEventListener('click', triggerReroute);
+    this.dom.btnDrvReroute.addEventListener('click', triggerReroute);
+    this.dom.scConcurrent.addEventListener('click', triggerReroute);
 
     this.dom.btnBackToBuilder.addEventListener('click', () => {
-      this._showActiveRidePanel(false);
-      this._recomputeEstimate();
+      this._setPaxStep('address');
     });
 
-    const switchChannel = (ch) => {
-      this.state.activeChannel = ch;
-      this.dom.channelTabs.forEach(t => {
-        const active = t.dataset.channel === ch;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
-      });
-      this.dom.mobileChannelTabs.forEach(t => {
-        const active = t.dataset.channel === ch;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
-      });
-      this.dom.panelApp.hidden = ch !== 'app';
-      this.dom.panelPhone.hidden = ch !== 'phone';
-      this.dom.panelButton.hidden = ch !== 'button';
-    };
-
-    this.dom.channelTabs.forEach(tab => {
-      tab.addEventListener('click', () => switchChannel(tab.dataset.channel));
-    });
-    this.dom.mobileChannelTabs.forEach(tab => {
-      tab.addEventListener('click', () => switchChannel(tab.dataset.channel));
-    });
-
-    // Mobile view switcher (Общий вид | Пассажир | Водитель)
-    this.dom.mobileViewTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        const view = tab.dataset.mview;
-        this.dom.workspace.dataset.mobileView = view;
-        this.dom.mobileViewTabs.forEach(t => {
-          const active = t.dataset.mview === view;
-          t.classList.toggle('is-active', active);
-          t.setAttribute('aria-selected', String(active));
-        });
-      });
-    });
+    // Omnichannel tabs
+    this.dom.channelTabs.forEach(tab => tab.addEventListener('click', () => this._switchChannel(tab.dataset.channel)));
+    this.dom.mobileChannelTabs.forEach(tab => tab.addEventListener('click', () => this._switchChannel(tab.dataset.channel)));
 
     this.dom.btnSubmitIvr.addEventListener('click', () => {
       const ord = this.sim.triggerSeniorPhoneCallDemo();
       if (ord) {
+        this.state.userActiveOrder = ord;
         this._focusPool(ord.pool);
+        this._switchChannel('app');
+        this._setPaxStep('active');
+        this.dom.mDriverBadge.hidden = false;
         this._syncUI();
       }
     });
@@ -300,15 +390,13 @@ class DemoApp {
     this.dom.btnPressFap.addEventListener('click', () => {
       const ord = this.sim.triggerRuralFapButtonDemo();
       if (ord) {
+        this.state.userActiveOrder = ord;
         this._focusPool(ord.pool);
+        this._switchChannel('app');
+        this._setPaxStep('active');
+        this.dom.mDriverBadge.hidden = false;
         this._syncUI();
       }
-    });
-
-    this.dom.scConcurrent.addEventListener('click', () => {
-      const ord = this.sim.triggerConcurrentRerouteDemo(this.state.focusedPool);
-      if (ord) this._focusPool(ord.pool);
-      this._syncUI();
     });
 
     this.dom.scSenior.addEventListener('click', () => {
@@ -323,29 +411,19 @@ class DemoApp {
       this._syncUI();
     });
 
+    // Auto-Simulation (Desktop + Mobile buttons)
     this._autoSimTimers = [];
     this._autoSimRunning = false;
-    this.dom.btnAutoSim.addEventListener('click', () => {
-      if (this._autoSimRunning) {
-        this._stopAutoSim();
-      } else {
-        this._startAutoSim();
-      }
-    });
+    const toggleSim = () => (this._autoSimRunning ? this._stopAutoSim() : this._startAutoSim());
+    this.dom.btnAutoSim.addEventListener('click', toggleSim);
+    this.dom.btnMobileSim.addEventListener('click', toggleSim);
 
-    const setMode = (mode) => {
-      document.body.dataset.theme = mode;
-      this.dom.btnModeDay.classList.toggle('is-active', mode === 'day');
-      this.dom.btnModeEvening.classList.toggle('is-active', mode === 'evening');
-      this.sim.setTimeMode(mode);
-      if (mode === 'evening' && this.state.focusedPool === 'A') {
-        this._focusPool('B');
-      }
-      this._recomputeEstimate();
-      this._syncUI();
-    };
-    this.dom.btnModeDay.addEventListener('click', () => setMode('day'));
-    this.dom.btnModeEvening.addEventListener('click', () => setMode('evening'));
+    // Day / Evening theme switchers
+    this.dom.btnModeDay.addEventListener('click', () => this._setTimeMode('day'));
+    this.dom.btnModeEvening.addEventListener('click', () => this._setTimeMode('evening'));
+    this.dom.btnMobileTheme.addEventListener('click', () => {
+      this._setTimeMode(this.sim.timeMode === 'day' ? 'evening' : 'day');
+    });
 
     this.dom.btnSpeed.addEventListener('click', () => {
       this.sim.speedMultiplier = this.sim.speedMultiplier === 1 ? 2 : 1;
@@ -360,74 +438,107 @@ class DemoApp {
     this.dom.btnReset.addEventListener('click', () => {
       this._stopAutoSim();
       this.sim = new DRTSimulation((eventType, payload) => this.handleSimEvent(eventType, payload));
-      document.body.dataset.theme = 'day';
-      this.dom.btnModeDay.classList.add('is-active');
-      this.dom.btnModeEvening.classList.remove('is-active');
+      this._setTimeMode('day');
       this.dom.btnSpeed.textContent = '1×';
       this.dom.btnPause.innerHTML = ICON_PAUSE;
       this.state.userActiveOrder = null;
-      this._showActiveRidePanel(false);
+      this._switchChannel('app');
+      this._setPaxStep('address');
       this._focusPool('A');
-      this._recomputeEstimate();
       this._syncUI();
     });
 
-    this.dom.poolTabs.forEach(tab => {
-      tab.addEventListener('click', () => this._focusPool(tab.dataset.pool));
-    });
+    this.dom.poolTabs.forEach(tab => tab.addEventListener('click', () => this._focusPool(tab.dataset.pool)));
 
     this.dom.btnFollowCam.addEventListener('click', () => {
       this.state.followCamera = !this.state.followCamera;
+      this.driverRenderer.resetPan();
       this.dom.btnFollowCam.setAttribute('aria-pressed', String(this.state.followCamera));
-    });
-
-    this.dom.driverCanvas.addEventListener('mousemove', (e) => {
-      const rect = this.dom.driverCanvas.getBoundingClientRect();
-      const hit = this.driverRenderer.findStopAtScreenPoint(e.clientX - rect.left, e.clientY - rect.top);
-      this.driverRenderer.hoveredStopId = hit ? hit.id : null;
-      this.dom.driverCanvas.style.cursor = hit ? 'pointer' : 'default';
-    });
-
-    this.dom.driverCanvas.addEventListener('click', (e) => {
-      const rect = this.dom.driverCanvas.getBoundingClientRect();
-      const hit = this.driverRenderer.findStopAtScreenPoint(e.clientX - rect.left, e.clientY - rect.top);
-      if (!hit) return;
-
-      if (this.state.activeChannel !== 'app') {
-        this.dom.channelTabs[0].click();
-      }
-      this._showActiveRidePanel(false);
-
-      if (this.state.mapClickMode === 'from') {
-        this.state.selectedFromId = hit.id;
-        if (this.state.selectedFromId === this.state.selectedToId) {
-          this.state.selectedToId = VIRTUAL_STOPS.find(s => s.id !== hit.id).id;
-        }
-        this.state.mapClickMode = 'to';
-      } else {
-        if (hit.id !== this.state.selectedFromId) {
-          this.state.selectedToId = hit.id;
-        }
-        this.state.mapClickMode = 'from';
-      }
-      this.dom.selectFrom.value = this.state.selectedFromId;
-      this.dom.selectTo.value = this.state.selectedToId;
-      this._recomputeEstimate();
     });
   }
 
-  _setStepCaption(text) {
-    if (!text) {
-      this.dom.simStepCaption.hidden = true;
-      this.dom.simStepCaption.textContent = '';
-      this.dom.mobileSimBanner.hidden = true;
-      this.dom.mobileSimBanner.textContent = '';
-    } else {
-      this.dom.simStepCaption.hidden = false;
-      this.dom.simStepCaption.textContent = text;
-      this.dom.mobileSimBanner.hidden = false;
-      this.dom.mobileSimBanner.textContent = text;
+  /**
+   * Smooth touch/mouse drag panning + tap-to-pick-stop on both Yandex Maps canvases!
+   */
+  _bindMapPointerGestures(canvas, renderer) {
+    let dragging = false;
+    let moved = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      moved = false;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      if (dragging) {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        if (Math.hypot(dx, dy) > 4) moved = true;
+        if (moved) {
+          renderer.panByScreenDelta(dx, dy);
+        }
+        lastX = e.clientX;
+        lastY = e.clientY;
+      } else {
+        const hit = renderer.findStopAtScreenPoint(e.clientX - rect.left, e.clientY - rect.top);
+        renderer.hoveredStopId = hit ? hit.id : null;
+        canvas.style.cursor = hit ? 'pointer' : 'grab';
+      }
+    });
+
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved) {
+        const rect = canvas.getBoundingClientRect();
+        const hit = renderer.findStopAtScreenPoint(e.clientX - rect.left, e.clientY - rect.top);
+        if (hit) {
+          this._handleMapStopTap(hit);
+        }
+      }
+    };
+
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', () => { dragging = false; });
+  }
+
+  _handleMapStopTap(hit) {
+    if (this.state.activeChannel !== 'app') {
+      this._switchChannel('app');
     }
+    if (this.state.paxStep === 'active') {
+      this._setPaxStep('address');
+    }
+
+    if (this.state.mapClickMode === 'from') {
+      this.state.selectedFromId = hit.id;
+      if (this.state.selectedFromId === this.state.selectedToId) {
+        this.state.selectedToId = VIRTUAL_STOPS.find(s => s.id !== hit.id).id;
+      }
+      this.state.mapClickMode = 'to';
+    } else {
+      if (hit.id !== this.state.selectedFromId) {
+        this.state.selectedToId = hit.id;
+      }
+      this.state.mapClickMode = 'from';
+    }
+    this.dom.selectFrom.value = this.state.selectedFromId;
+    this.dom.selectTo.value = this.state.selectedToId;
+    this._recomputeEstimate();
+  }
+
+  _setStepCaption(text) {
+    const empty = !text;
+    this.dom.simStepCaption.hidden = empty;
+    this.dom.simStepCaption.textContent = text || '';
+    this.dom.mobileSimBanner.hidden = empty;
+    this.dom.mobileSimBanner.textContent = text || '';
   }
 
   _stopAutoSim() {
@@ -435,21 +546,20 @@ class DemoApp {
     this._autoSimTimers = [];
     this._autoSimRunning = false;
     this.dom.btnAutoSim.classList.remove('is-running');
+    this.dom.btnMobileSim.classList.remove('is-running');
     this.dom.simPlayLabel.textContent = 'Симуляция';
+    this.dom.mSimLabel.textContent = 'Демо';
     this._setStepCaption('');
   }
 
   _startAutoSim() {
     this._stopAutoSim();
-    // Fresh reset so demo always plays predictably
     this.sim = new DRTSimulation((eventType, payload) => this.handleSimEvent(eventType, payload));
     this.sim.speedMultiplier = 1;
     this.dom.btnSpeed.textContent = '1×';
     this.dom.btnPause.innerHTML = ICON_PAUSE;
-    document.body.dataset.theme = 'day';
-    this.dom.btnModeDay.classList.add('is-active');
-    this.dom.btnModeEvening.classList.remove('is-active');
     if (this.dom.statsDialog.open) this.dom.statsDialog.close();
+    this._setTimeMode('day');
 
     this.state.userActiveOrder = null;
     this.state.selectedFromId = 'north';
@@ -461,15 +571,18 @@ class DemoApp {
     this.dom.paxCountVal.textContent = '1';
     this.dom.fareRegular.classList.add('is-selected');
     this.dom.fareSocial.classList.remove('is-selected');
-    this.dom.channelTabs[0].click();
-    this._showActiveRidePanel(false);
+    this._switchChannel('app');
+    this._setMobileView('passenger');
+    this._setPaxStep('address');
     this._focusPool('A');
     this._recomputeEstimate();
     this._syncUI();
 
     this._autoSimRunning = true;
     this.dom.btnAutoSim.classList.add('is-running');
-    this.dom.simPlayLabel.textContent = 'Остановить';
+    this.dom.btnMobileSim.classList.add('is-running');
+    this.dom.simPlayLabel.textContent = 'Стоп';
+    this.dom.mSimLabel.textContent = 'Стоп';
 
     const schedule = (ms, fn) => {
       const id = setTimeout(() => {
@@ -479,53 +592,53 @@ class DemoApp {
       this._autoSimTimers.push(id);
     };
 
-    // 1. App Order (Yandex Go -> Pool A corporate bus)
-    this._setStepCaption('1 / 5 · Заказ в приложении Go');
-    schedule(1800, () => {
-      this.dom.btnOrderRide.click();
-    });
+    // 1. Passenger chooses route -> Tariff -> Order
+    this._setStepCaption('1 / 5 · Выбор адреса и тарифа в Go');
+    schedule(1600, () => this._setPaxStep('tariff'));
+    schedule(3400, () => this.dom.btnOrderRide.click());
 
-    // 2. Concurrent passenger -> automatic trajectory reroute on Driver map
-    schedule(7600, () => {
-      this._setStepCaption('2 / 5 · Попутный заказ — перестроение траектории');
-      this.dom.scConcurrent.click();
+    // 2. Switch mobile to Driver View & trigger live trajectory reroute!
+    schedule(6800, () => {
+      this._setStepCaption('2 / 5 · Водитель: автоматическое перестроение');
+      this._setMobileView('driver');
     });
+    schedule(8200, () => this.dom.scConcurrent.click());
 
     // 3. Senior 60+ voice call 8-800 (Social card 0 RUB)
     schedule(14200, () => {
-      this._setStepCaption('3 / 5 · Голосовой звонок 8-800 (60+, 0 ₽)');
-      this.dom.channelTabs[1].click();
+      this._setStepCaption('3 / 5 · Голосовой заказ 8-800 (60+, 0 ₽)');
+      this._setMobileView('passenger');
+      this._switchChannel('phone');
     });
-    schedule(16400, () => {
-      this.dom.btnSubmitIvr.click();
-    });
+    schedule(16600, () => this.dom.btnSubmitIvr.click());
 
-    // 4. Remote village FAP physical button -> Pool C (FGIS Taxi at bus fare)
+    // 4. Rural FAP button -> FGIS Taxi
     schedule(21200, () => {
       this._setStepCaption('4 / 5 · Кнопка ФАП в селе → ФГИС «Такси»');
-      this.dom.channelTabs[2].click();
+      this._switchChannel('button');
     });
-    schedule(23200, () => {
+    schedule(23400, () => {
       this.dom.btnPressFap.click();
     });
+    schedule(25200, () => this._setMobileView('driver'));
 
-    // 5. Evening mode (20:30) + summary
-    schedule(29200, () => {
+    // 5. Evening dark mode (20:30) + summary
+    schedule(29800, () => {
       this._setStepCaption('5 / 5 · Вечерний режим 20:30 (Пул Б + Такси)');
-      this.dom.channelTabs[0].click();
-      this.dom.btnModeEvening.click();
+      this._setTimeMode('evening');
     });
-    schedule(31600, () => {
+    schedule(31800, () => {
       const ord = this.sim.triggerConcurrentRerouteDemo('B');
       if (ord) this._focusPool(ord.pool);
       this._syncUI();
     });
-    schedule(35500, () => {
+    schedule(35400, () => {
       this._syncLog();
       if (!this.dom.statsDialog.open) this.dom.statsDialog.showModal();
     });
-    schedule(39800, () => {
+    schedule(39600, () => {
       if (this.dom.statsDialog.open) this.dom.statsDialog.close();
+      this._setMobileView('passenger');
       this._stopAutoSim();
     });
   }
@@ -540,11 +653,6 @@ class DemoApp {
     this._syncDriverPanel();
   }
 
-  _showActiveRidePanel(show) {
-    this.dom.paxOrderBuilder.hidden = show;
-    this.dom.paxActiveRide.hidden = !show;
-  }
-
   _recomputeEstimate() {
     const est = this.sim.estimateRequest({
       fromStopId: this.state.selectedFromId,
@@ -554,21 +662,30 @@ class DemoApp {
     });
     if (!est) return;
 
-    if (!this.dom.paxOrderBuilder.hidden) {
+    if (this.state.paxStep !== 'active') {
       const fromNode = STOP_BY_ID[this.state.selectedFromId].nodeId;
       const toNode = STOP_BY_ID[this.state.selectedToId].nodeId;
       this.state.previewPathNodes = findShortestPath(fromNode, toNode).nodes;
     }
 
+    const fromName = STOP_BY_ID[this.state.selectedFromId].shortName;
+    const toName = STOP_BY_ID[this.state.selectedToId].shortName;
     const totalPrice = est.passengerPrice * this.state.paxCount;
-    this.dom.estWalkChip.textContent = `${est.walkMeters} м до остановки`;
+
+    this.dom.step1EtaPreview.textContent = `~${est.tripMins} мин`;
+    this.dom.step2RouteTitle.textContent = `${fromName} → ${toName}`;
+    this.dom.estWalkChip.textContent = `${est.walkMeters} м до вирт. остановки · ${est.tripKm} км`;
+
+    this.dom.quickDestBtns.forEach(b => {
+      b.classList.toggle('is-active', b.dataset.dest === this.state.selectedToId);
+    });
+
     this.dom.poolPreviewCard.dataset.pool = est.pool;
     this.dom.estPoolBadge.textContent = `${est.poolMeta.short} · ${est.poolMeta.model}`;
-    this.dom.estEta.textContent = `~${est.waitMins} мин`;
     this.dom.estReason.textContent =
       est.pool === 'C'
-        ? `ФГИС «Такси» по автобусному тарифу · ${est.tripKm} км`
-        : `${est.poolMeta.owner} · в пути ${est.tripMins} мин (${est.tripKm} км)`;
+        ? `ФГИС «Такси» по цене автобуса · ~${est.waitMins} мин`
+        : `${est.poolMeta.owner} · подача ~${est.waitMins} мин`;
 
     this.dom.ctaLabel.textContent = this.state.fareType === 'social' ? 'Заказать по соцкарте' : 'Заказать';
     this.dom.ctaPrice.textContent = this.state.fareType === 'social' ? '0 ₽' : `${totalPrice} ₽`;
@@ -577,7 +694,7 @@ class DemoApp {
   handleSimEvent(type) {
     if (type === 'order_dispatched' || type === 'passenger_boarded' || type === 'order_completed' || type === 'mode_change') {
       this._syncUI();
-      if (!this.dom.paxOrderBuilder.hidden) {
+      if (this.state.paxStep !== 'active') {
         this._recomputeEstimate();
       }
     }
@@ -587,6 +704,7 @@ class DemoApp {
     const s = this.sim.stats;
     const pctSaved = Math.round(((s.fixedBudgetCost - s.drtBudgetCost) / s.fixedBudgetCost) * 100);
     this.dom.kpiSavingsShort.textContent = `−${pctSaved}%`;
+    this.dom.mKpiShort.textContent = `−${pctSaved}%`;
     this.dom.kpiWait.textContent = `${s.avgWaitMin.toFixed(1)} мин`;
     this.dom.kpiCorp.textContent = this.sim.timeMode === 'day' ? `${s.corpUtilPct}%` : 'Смена завода';
     this.dom.kpiSavings.textContent = `−${pctSaved}% (${s.savedRubles.toLocaleString('ru-RU')} ₽)`;
@@ -607,7 +725,7 @@ class DemoApp {
 
   _syncActiveRidePanel() {
     const ord = this.state.userActiveOrder;
-    if (!ord || this.dom.paxActiveRide.hidden) return;
+    if (!ord || this.state.paxStep !== 'active') return;
     const veh = this.sim.vehicles.find(v => v.id === ord.vehicleId);
     if (!veh) return;
 

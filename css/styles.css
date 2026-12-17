@@ -1,6 +1,8 @@
 /* ==========================================================================
-   Гибкий маршрут РФ — Minimalist Yandex Go + Yandex Pro Product Design
-   Clean surfaces, warm neutral ground, restrained color, zero visual noise.
+   Гибкий маршрут РФ — Minimalist Yandex Go (Step-by-Step) + Yandex Pro
+   Desktop: clean side-by-side dual showcase
+   Mobile: authentic full-bleed Yandex Go map + step-by-step bottom sheet,
+           with instant 1-tap switch to full-bleed Yandex Pro Driver view.
    ========================================================================== */
 
 :root {
@@ -13,20 +15,18 @@
 
   --ink: #21201F;
   --ink-2: #5C5A56;
-  --ink-muted: #93908A;
+  --ink-muted: #8E8B85;
 
-  /* Signature Yandex Yellow */
   --yellow: #FCE000;
   --yellow-hover: #F2D600;
   --yellow-ink: #21201F;
 
-  /* Restrained Functional Pool Colors */
   --pool-a: #E54D2E;
   --pool-b: #2563EB;
   --pool-c: #129665;
 
   --shadow-device: 0 20px 54px rgba(33, 32, 31, 0.09), 0 2px 8px rgba(33, 32, 31, 0.04);
-  --shadow-float: 0 8px 24px rgba(33, 32, 31, 0.12), 0 1px 3px rgba(33, 32, 31, 0.06);
+  --shadow-float: 0 8px 26px rgba(33, 32, 31, 0.13), 0 1px 3px rgba(33, 32, 31, 0.06);
 
   --font: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
   color-scheme: light;
@@ -68,14 +68,14 @@ html, body {
   touch-action: manipulation;
 }
 
-h1, h2, h3 {
-  text-wrap: balance;
-}
-
 body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
 }
 
 button, select {
@@ -102,7 +102,7 @@ button:focus-visible, select:focus-visible {
 }
 
 /* ==========================================================================
-   Minimal Single-Row Topbar (52px)
+   Desktop Topbar (52px)
    ========================================================================== */
 .topbar {
   height: 52px;
@@ -122,15 +122,13 @@ button:focus-visible, select:focus-visible {
   gap: 10px;
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-}
+.brand-mark { display: grid; place-items: center; }
 
 .brand-name {
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .topbar-sep {
@@ -162,17 +160,11 @@ button:focus-visible, select:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: background 0.14s, transform 0.1s;
+  transition: background 0.14s;
 }
 
-.sim-play-btn:hover {
-  background: var(--yellow-hover);
-}
-
-.sim-play-btn.is-running {
-  background: var(--ink);
-  color: var(--surface);
-}
+.sim-play-btn:hover { background: var(--yellow-hover); }
+.sim-play-btn.is-running { background: var(--ink); color: var(--surface); }
 
 .sim-step-caption {
   font-size: 12px;
@@ -199,21 +191,9 @@ button:focus-visible, select:focus-visible {
   transition: background 0.14s, color 0.14s;
 }
 
-.ghost-action:hover {
-  background: var(--surface-subtle);
-  color: var(--ink);
-}
-
-.ghost-action--stats {
-  background: var(--surface-subtle);
-  color: var(--ink);
-}
-
-.stats-pill {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--pool-c);
-}
+.ghost-action:hover { background: var(--surface-subtle); color: var(--ink); }
+.ghost-action--stats { background: var(--surface-subtle); color: var(--ink); }
+.stats-pill { font-size: 11.5px; font-weight: 600; color: var(--pool-c); }
 
 .topbar-right {
   display: flex;
@@ -237,7 +217,6 @@ button:focus-visible, select:focus-visible {
   font-weight: 500;
   color: var(--ink-2);
   cursor: pointer;
-  transition: background 0.14s, color 0.14s;
 }
 
 .seg-item.is-active {
@@ -264,22 +243,27 @@ button:focus-visible, select:focus-visible {
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: background 0.14s, color 0.14s;
 }
 
-.mini-ctrl:hover {
-  background: var(--surface-subtle);
-  color: var(--ink);
+.mini-ctrl:hover { background: var(--surface-subtle); color: var(--ink); }
+
+/* Mobile floating controls hidden on desktop */
+.mobile-float-bar,
+.mobile-sim-toast,
+.mobile-ch-pills,
+.y-btn-driver-jump,
+.dock-reroute-btn {
+  display: none;
 }
 
 /* ==========================================================================
-   Main Full-Viewport Dual Workspace
+   Main Desktop Workspace (Side-by-Side)
    ========================================================================== */
 .workspace {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 376px minmax(0, 1fr);
+  grid-template-columns: 382px minmax(0, 1fr);
   gap: 16px;
   padding: 16px 20px 20px;
   max-width: 1720px;
@@ -288,7 +272,7 @@ button:focus-visible, select:focus-visible {
 }
 
 /* ==========================================================================
-   LEFT: Passenger Screen (Authentic Yandex Go)
+   Passenger Screen (Yandex Go Step-by-Step)
    ========================================================================== */
 .device-passenger {
   min-height: 0;
@@ -306,19 +290,21 @@ button:focus-visible, select:focus-visible {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
 .phone-map {
   position: relative;
   flex: 1;
-  min-height: 190px;
-  background: #F2F1EE;
+  min-height: 220px;
+  background: #F4F3EE;
 }
 
 #pax-map-canvas {
   width: 100%;
   height: 100%;
   display: block;
+  touch-action: none;
 }
 
 .phone-top-overlay {
@@ -337,7 +323,7 @@ button:focus-visible, select:focus-visible {
   font-weight: 600;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
   color: #21201F;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -346,7 +332,7 @@ button:focus-visible, select:focus-visible {
 .channel-seg {
   display: inline-flex;
   padding: 3px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
   border-radius: 999px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -362,7 +348,6 @@ button:focus-visible, select:focus-visible {
   font-weight: 600;
   color: #7A7772;
   cursor: pointer;
-  transition: background 0.14s, color 0.14s;
 }
 
 .ch-btn.is-active {
@@ -373,32 +358,46 @@ button:focus-visible, select:focus-visible {
 /* Yandex Go White Sheet */
 .y-sheet {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   background: #FFFFFF;
   border-radius: 26px 26px 0 0;
-  margin-top: -20px;
+  margin-top: -22px;
   padding: 10px 18px 18px;
-  box-shadow: 0 -8px 24px rgba(33, 32, 31, 0.08);
+  box-shadow: 0 -10px 28px rgba(33, 32, 31, 0.1);
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .y-grabber {
-  width: 34px;
+  width: 36px;
   height: 4px;
   border-radius: 999px;
   background: #E2DFDA;
   margin: 0 auto 2px;
 }
 
-.y-builder {
+.y-step {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-/* Where-to inputs */
+.y-step1-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.y-greeting {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #21201F;
+}
+
+/* Where-to card */
 .y-route-box {
   background: #F5F4F2;
   border-radius: 18px;
@@ -409,7 +408,7 @@ button:focus-visible, select:focus-visible {
   display: flex;
   align-items: center;
   gap: 11px;
-  height: 42px;
+  height: 44px;
 }
 
 .y-pin {
@@ -419,20 +418,14 @@ button:focus-visible, select:focus-visible {
   flex-shrink: 0;
 }
 
-.y-pin--a {
-  border: 3px solid #21201F;
-  background: #FFFFFF;
-}
-
-.y-pin--b {
-  background: #E54D2E;
-}
+.y-pin--a { border: 3px solid #21201F; background: #FFFFFF; }
+.y-pin--b { background: #E54D2E; }
 
 .y-select {
   width: 100%;
   border: none;
   background: transparent;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
   color: #21201F;
   cursor: pointer;
@@ -461,14 +454,78 @@ button:focus-visible, select:focus-visible {
   display: grid;
   place-items: center;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-  transition: transform 0.14s;
 }
 
-.y-swap:hover {
-  transform: scale(1.06);
+/* Quick Destination Chips (Yandex Go home shortcuts) */
+.y-quick-dests {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
 }
 
-/* Yandex Go Tariff Cards */
+.y-quick-dests::-webkit-scrollbar { display: none; }
+
+.y-qchip {
+  border: none;
+  background: #F5F4F2;
+  color: #21201F;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 8px 13px;
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s;
+}
+
+.y-qchip:hover,
+.y-qchip.is-active {
+  background: #21201F;
+  color: #FFFFFF;
+}
+
+/* Step 2 Header Bar */
+.y-step2-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.y-back-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: #F5F4F2;
+  color: #21201F;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.y-route-summary {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.y-route-summary strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.y-route-summary span {
+  font-size: 12px;
+  color: #7A7772;
+}
+
+/* Tariff Cards */
 .y-tariffs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -485,7 +542,6 @@ button:focus-visible, select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  transition: background 0.14s, border-color 0.14s, box-shadow 0.14s;
 }
 
 .y-tariff.is-selected {
@@ -494,66 +550,24 @@ button:focus-visible, select:focus-visible {
   box-shadow: 0 6px 18px rgba(33, 32, 31, 0.08);
 }
 
-.y-tariff-icon {
-  margin-bottom: 6px;
-}
-
-.y-tariff-name {
-  font-size: 13px;
-  font-weight: 500;
-  color: #5C5A56;
-}
-
-.y-tariff-price {
-  font-size: 16px;
-  font-weight: 700;
-  color: #21201F;
-  letter-spacing: -0.02em;
-}
-
-.y-tariff-price--free {
-  color: #129665;
-}
-
-/* Meta row: Pax stepper + walk distance */
-.y-meta-row {
+.y-tariff-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12.5px;
-  color: #7A7772;
+  margin-bottom: 6px;
 }
 
-.y-stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.y-step-btn {
-  width: 26px;
-  height: 26px;
-  border: none;
-  border-radius: 50%;
-  background: #F5F4F2;
-  color: #21201F;
-  font-size: 15px;
+.y-tariff-pay {
+  font-size: 10.5px;
   font-weight: 500;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
+  color: #8E8B85;
 }
 
-.y-step-btn:hover {
-  background: #EAE7E1;
-}
+.y-tariff-name { font-size: 13px; font-weight: 500; color: #5C5A56; }
+.y-tariff-price { font-size: 17px; font-weight: 700; color: #21201F; letter-spacing: -0.02em; }
+.y-tariff-price--free { color: #129665; }
 
-.y-step-text strong {
-  color: #21201F;
-  font-weight: 600;
-}
-
-/* Quiet Dispatch Match Line */
+/* Dispatch Match + Pax Stepper */
 .y-match-line {
   display: flex;
   align-items: center;
@@ -579,15 +593,9 @@ button:focus-visible, select:focus-visible {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1px;
 }
 
-.y-match-text strong {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #21201F;
-}
-
+.y-match-text strong { font-size: 12.5px; font-weight: 600; color: #21201F; }
 .y-match-text span {
   font-size: 11.5px;
   color: #7A7772;
@@ -596,11 +604,33 @@ button:focus-visible, select:focus-visible {
   text-overflow: ellipsis;
 }
 
-.y-match-eta {
+.y-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.y-step-btn {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #21201F;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.y-step-text {
   font-size: 13px;
   font-weight: 600;
-  color: #21201F;
-  flex-shrink: 0;
+  min-width: 12px;
+  text-align: center;
 }
 
 /* Signature Yandex Go Yellow CTA */
@@ -622,29 +652,16 @@ button:focus-visible, select:focus-visible {
   transition: background 0.14s, transform 0.1s;
 }
 
-.y-cta:hover {
-  background: var(--yellow-hover);
-}
-
-.y-cta:active {
-  transform: scale(0.99);
-}
-
-.y-cta--compact {
-  height: 46px;
-  justify-content: center;
-  font-size: 14px;
-}
-
-.y-cta-price {
-  font-weight: 700;
-}
+.y-cta:hover { background: var(--yellow-hover); }
+.y-cta:active { transform: scale(0.99); }
+.y-cta--compact { height: 46px; justify-content: center; font-size: 13.5px; padding: 0 12px; }
+.y-cta-price { font-weight: 700; }
 
 /* Active Ride View */
 .y-active {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
 }
 
 .y-active-head {
@@ -654,38 +671,23 @@ button:focus-visible, select:focus-visible {
   gap: 10px;
 }
 
-.y-active-eta {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
-}
-
-.y-active-status {
-  font-size: 12.5px;
-  color: #7A7772;
-  margin-top: 2px;
-}
+.y-active-eta { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
+.y-active-status { font-size: 12.5px; color: #7A7772; margin-top: 2px; }
 
 .ru-plate {
   display: inline-flex;
-  align-items: stretch;
   border: 1.5px solid #21201F;
   border-radius: 7px;
   background: #FFFFFF;
   font-size: 12px;
   font-weight: 700;
   overflow: hidden;
+  white-space: nowrap;
   flex-shrink: 0;
 }
 
 .plate-num { padding: 3px 7px; }
-.plate-reg {
-  padding: 3px 6px;
-  border-left: 1.5px solid #21201F;
-  font-size: 10.5px;
-  background: #F5F4F2;
-}
+.plate-reg { padding: 3px 6px; border-left: 1.5px solid #21201F; font-size: 10.5px; background: #F5F4F2; }
 
 .y-veh-row {
   display: flex;
@@ -706,29 +708,12 @@ button:focus-visible, select:focus-visible {
   flex-shrink: 0;
 }
 
-.y-veh-info {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
+.y-veh-info { display: flex; flex-direction: column; gap: 1px; }
 .y-veh-info strong { font-size: 13.5px; font-weight: 600; }
 .y-veh-info span { font-size: 12px; color: #7A7772; }
 
-.y-active-stops {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 2px 2px;
-}
-
-.y-as-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-}
-
+.y-active-stops { display: flex; flex-direction: column; gap: 7px; padding: 2px; }
+.y-as-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
 .y-as-name { font-weight: 500; }
 .y-as-meta { margin-left: auto; font-size: 12px; color: #7A7772; }
 
@@ -743,28 +728,16 @@ button:focus-visible, select:focus-visible {
   border-radius: 12px;
 }
 
-.y-glonass-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #93908A;
-  flex-shrink: 0;
-}
-
-.y-glonass-note.is-verified {
-  color: #0D7A52;
-  background: #ECF8F3;
-}
-
-.y-glonass-note.is-verified .y-glonass-dot {
-  background: #129665;
-}
+.y-glonass-dot { width: 7px; height: 7px; border-radius: 50%; background: #93908A; flex-shrink: 0; }
+.y-glonass-note.is-verified { color: #0D7A52; background: #ECF8F3; }
+.y-glonass-note.is-verified .y-glonass-dot { background: #129665; }
 
 .y-active-actions {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
   gap: 8px;
 }
+
+.y-active-actions > .y-cta { flex: 1; }
 
 .y-btn-secondary {
   height: 46px;
@@ -778,74 +751,23 @@ button:focus-visible, select:focus-visible {
   cursor: pointer;
 }
 
-.y-btn-secondary:hover {
-  background: #EAE7E1;
-}
+/* Alt Channels */
+.alt-kicker { font-size: 12px; font-weight: 600; color: #7A7772; }
+.alt-head { display: flex; flex-direction: column; gap: 4px; }
+.alt-head h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.alt-head p { font-size: 12.5px; color: #5C5A56; }
 
-/* Alt Channels (8-800 & FAP) */
-.alt-head {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+.alt-dialog { display: flex; flex-direction: column; gap: 6px; }
+.alt-msg { font-size: 12.5px; padding: 8px 12px; border-radius: 12px; background: #F5F4F2; color: #21201F; align-self: flex-start; }
+.alt-msg--user { background: #FFF8C2; align-self: flex-end; }
 
-.alt-kicker {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #7A7772;
-}
-
-.alt-head h2 {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.alt-head p {
-  font-size: 12.5px;
-  color: #5C5A56;
-}
-
-.alt-dialog {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.alt-msg {
-  font-size: 12.5px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: #F5F4F2;
-  color: #21201F;
-  align-self: flex-start;
-}
-
-.alt-msg--user {
-  background: #FFF8C2;
-  align-self: flex-end;
-}
-
-.fap-box {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
-  background: #F5F4F2;
-  border-radius: 16px;
-}
-
-.fap-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-}
-
+.fap-box { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: #F5F4F2; border-radius: 16px; }
+.fap-row { display: flex; justify-content: space-between; font-size: 13px; }
 .fap-row span { color: #7A7772; }
 .fap-row strong { font-weight: 600; }
 
 /* ==========================================================================
-   RIGHT: Full-Bleed Driver Navigator (Yandex Pro / Navigator Style)
+   RIGHT: Full-Bleed Driver Navigator (Yandex Pro)
    ========================================================================== */
 .device-driver {
   min-height: 0;
@@ -860,20 +782,18 @@ button:focus-visible, select:focus-visible {
   border: 1px solid var(--border);
   box-shadow: var(--shadow-device);
   overflow: hidden;
-  background: #F2F1EE;
+  background: #F4F3EE;
 }
 
-body[data-theme="evening"] .driver-surface {
-  background: #14171D;
-}
+body[data-theme="evening"] .driver-surface { background: #14171D; }
 
 #driver-map-canvas {
   width: 100%;
   height: 100%;
   display: block;
+  touch-action: none;
 }
 
-/* Floating Yandex Navigator Turn-by-Turn Pill */
 .nav-pill {
   position: absolute;
   top: 16px;
@@ -901,20 +821,9 @@ body[data-theme="evening"] .driver-surface {
   flex-shrink: 0;
 }
 
-.nav-dist {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-}
+.nav-dist { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+.nav-street { font-size: 13px; color: rgba(255, 255, 255, 0.72); margin-top: 2px; }
 
-.nav-street {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.72);
-  margin-top: 2px;
-}
-
-/* Floating Top-Right Pool Switcher */
 .driver-top-right {
   position: absolute;
   top: 16px;
@@ -933,9 +842,7 @@ body[data-theme="evening"] .driver-surface {
   box-shadow: var(--shadow-float);
 }
 
-body[data-theme="evening"] .pool-seg {
-  background: rgba(24, 25, 30, 0.92);
-}
+body[data-theme="evening"] .pool-seg { background: rgba(24, 25, 30, 0.92); }
 
 .pool-btn {
   border: none;
@@ -949,27 +856,14 @@ body[data-theme="evening"] .pool-seg {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: background 0.14s, color 0.14s;
 }
 
-.pool-btn.is-active {
-  background: var(--ink);
-  color: var(--surface);
-}
-
-.p-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
+.pool-btn.is-active { background: var(--ink); color: var(--surface); }
+.p-dot { width: 7px; height: 7px; border-radius: 50%; }
 .p-dot--a { background: var(--pool-a); }
 .p-dot--b { background: var(--pool-b); }
 .p-dot--c { background: var(--pool-c); }
-
-.p-cnt {
-  font-size: 11px;
-  opacity: 0.75;
-}
+.p-cnt { font-size: 11px; opacity: 0.75; }
 
 .follow-btn {
   width: 38px;
@@ -982,20 +876,11 @@ body[data-theme="evening"] .pool-seg {
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: background 0.14s, color 0.14s;
 }
 
-body[data-theme="evening"] .follow-btn {
-  background: rgba(24, 25, 30, 0.92);
-  color: #F5F4F2;
-}
+body[data-theme="evening"] .follow-btn { background: rgba(24, 25, 30, 0.92); color: #F5F4F2; }
+.follow-btn[aria-pressed="true"] { background: var(--yellow); color: #21201F; }
 
-.follow-btn[aria-pressed="true"] {
-  background: var(--yellow);
-  color: #21201F;
-}
-
-/* Floating Reroute Toast (Clean, High-Craft) */
 .reroute-pill {
   position: absolute;
   top: 16px;
@@ -1005,44 +890,20 @@ body[data-theme="evening"] .follow-btn {
   align-items: stretch;
   gap: 11px;
   padding: 10px 16px 10px 12px;
-  background: rgba(33, 32, 31, 0.94);
+  background: rgba(33, 32, 31, 0.95);
   backdrop-filter: blur(12px);
   color: #FFFFFF;
   border-radius: 16px;
   box-shadow: var(--shadow-float);
-  animation: fadeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
   white-space: nowrap;
 }
 
-@keyframes fadeSlideIn {
-  from { opacity: 0; transform: translate(-50%, -6px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
-}
+.reroute-bar { width: 3px; border-radius: 999px; background: var(--yellow); }
+.reroute-copy { display: flex; flex-direction: column; gap: 1px; }
+.reroute-copy strong { font-size: 13px; font-weight: 600; }
+.reroute-copy span { font-size: 12px; color: rgba(255, 255, 255, 0.72); }
 
-.reroute-bar {
-  width: 3px;
-  border-radius: 999px;
-  background: var(--yellow);
-}
-
-.reroute-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.reroute-copy strong {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.reroute-copy span {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.72);
-}
-
-/* Floating Bottom Yandex Pro Driver Dock */
 .driver-dock {
   position: absolute;
   left: 16px;
@@ -1053,7 +914,7 @@ body[data-theme="evening"] .follow-btn {
   justify-content: space-between;
   gap: 16px;
   padding: 13px 18px;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(33, 32, 31, 0.06);
   border-radius: 20px;
@@ -1061,34 +922,15 @@ body[data-theme="evening"] .follow-btn {
 }
 
 body[data-theme="evening"] .driver-dock {
-  background: rgba(24, 25, 30, 0.92);
+  background: rgba(24, 25, 30, 0.93);
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-.dock-left {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.dock-veh {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.dock-veh strong {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.dock-meta {
-  font-size: 12px;
-  color: var(--ink-muted);
-}
+.dock-left { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.dock-veh-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dock-veh { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.dock-veh strong { font-size: 14px; font-weight: 600; }
+.dock-meta { font-size: 12px; color: var(--ink-muted); }
 
 .dock-queue {
   display: flex;
@@ -1100,13 +942,8 @@ body[data-theme="evening"] .driver-dock {
   -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
   mask-image: linear-gradient(to right, #000 88%, transparent 100%);
 }
-
 .dock-queue::-webkit-scrollbar { display: none; }
-
-.dock-empty {
-  font-size: 12px;
-  color: var(--ink-muted);
-}
+.dock-empty { font-size: 12px; color: var(--ink-muted); }
 
 .stop-chip {
   display: inline-flex;
@@ -1119,12 +956,7 @@ body[data-theme="evening"] .driver-dock {
   font-weight: 500;
   white-space: nowrap;
 }
-
-.stop-chip.is-user {
-  background: #FFF6B3;
-  color: #21201F;
-}
-
+.stop-chip.is-user { background: #FFF6B3; color: #21201F; }
 .stop-chip-num {
   width: 17px;
   height: 17px;
@@ -1136,330 +968,206 @@ body[data-theme="evening"] .driver-dock {
   display: grid;
   place-items: center;
 }
+.stop-chip.is-user .stop-chip-num { background: #21201F; color: #FCE000; }
+.stop-chip-kind { font-size: 11px; color: var(--ink-muted); }
 
-.stop-chip.is-user .stop-chip-num {
-  background: #21201F;
-  color: #FCE000;
-}
-
-.stop-chip-kind {
-  font-size: 11px;
-  color: var(--ink-muted);
-}
-
-.stop-chip.is-user .stop-chip-kind {
-  color: #5C5A56;
-}
-
-.dock-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-shrink: 0;
-}
-
-.dock-divider {
-  width: 1px;
-  height: 26px;
-  background: var(--border-strong);
-}
-
-.dock-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  text-align: right;
-}
-
-.dock-stat-label {
-  font-size: 11px;
-  color: var(--ink-muted);
-}
-
-.dock-stat-val {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.dock-stat-val--ok {
-  color: var(--pool-c);
-}
+.dock-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.dock-divider { width: 1px; height: 26px; background: var(--border-strong); }
+.dock-stat { display: flex; flex-direction: column; gap: 1px; text-align: right; }
+.dock-stat-label { font-size: 11px; color: var(--ink-muted); }
+.dock-stat-val { font-size: 14px; font-weight: 600; }
+.dock-stat-val--ok { color: var(--pool-c); }
 
 /* ==========================================================================
-   Native Modal Dialog (Economics & Dispatcher Log)
+   Stats Modal Dialog
    ========================================================================== */
 .stats-dialog {
   margin: auto;
-  width: min(640px, calc(100vw - 32px));
+  width: min(640px, calc(100vw - 24px));
   border: 1px solid var(--border);
   border-radius: 24px;
   background: var(--surface);
   color: var(--ink);
-  padding: 22px 24px;
+  padding: 20px 22px;
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
 }
-
-.stats-dialog::backdrop {
-  background: rgba(17, 17, 20, 0.45);
-  backdrop-filter: blur(4px);
-}
-
-.dialog-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.dialog-head h2 {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.dialog-head p {
-  font-size: 12.5px;
-  color: var(--ink-muted);
-  margin-top: 2px;
-}
-
-.dialog-close {
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: var(--surface-subtle);
-  color: var(--ink);
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.dialog-kpis {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.dk-card {
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--surface-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.dk-card span {
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-.dk-card strong {
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.dialog-section h3 {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-2);
-  margin-bottom: 10px;
-}
-
-.dialog-log {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 220px;
-  overflow-y: auto;
-}
-
-.log-entry {
-  display: flex;
-  gap: 10px;
-  font-size: 12.5px;
-  color: var(--ink-2);
-  padding: 7px 10px;
-  border-radius: 10px;
-  background: var(--surface-subtle);
-}
-
-.log-time {
-  font-weight: 600;
-  color: var(--ink-muted);
-  flex-shrink: 0;
-}
+.stats-dialog::backdrop { background: rgba(17, 17, 20, 0.45); backdrop-filter: blur(4px); }
+.dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.dialog-head h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.dialog-head p { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+.dialog-close { width: 32px; height: 32px; border: none; border-radius: 50%; background: var(--surface-subtle); color: var(--ink); font-size: 14px; cursor: pointer; }
+.dialog-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+.dk-card { padding: 11px 13px; border-radius: 14px; background: var(--surface-subtle); display: flex; flex-direction: column; gap: 2px; }
+.dk-card span { font-size: 11.5px; color: var(--ink-muted); }
+.dk-card strong { font-size: 16px; font-weight: 700; }
+.dialog-section h3 { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 8px; }
+.dialog-log { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+.log-entry { display: flex; gap: 10px; font-size: 12px; color: var(--ink-2); padding: 7px 10px; border-radius: 10px; background: var(--surface-subtle); }
+.log-time { font-weight: 600; color: var(--ink-muted); flex-shrink: 0; }
 
 /* ==========================================================================
-   Responsive & Reduced Motion
-   ========================================================================== */
-/* Mobile-only UI helpers (hidden on desktop) */
-.mobile-view-bar,
-.mobile-sim-banner,
-.mobile-ch-inline {
-  display: none;
-}
-
-.y-sheet-head-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-/* ==========================================================================
-   Responsive Mobile Experience (Phones & Tablets <= 960px)
-   Default "split" mode puts Live Driver Map on top + Yandex Go Sheet below!
+   MOBILE PHONE EXPERIENCE (<= 960px)
+   Native Full-Bleed Yandex Go (Default) + 1-Tap Switch to Yandex Pro Driver!
    ========================================================================== */
 @media (max-width: 960px) {
-  body {
-    overflow: hidden;
-    padding-top: env(safe-area-inset-top, 0px);
-  }
-
-  .desktop-only,
-  .topbar-sep,
-  .topbar-city,
-  .sim-mini-controls,
-  .sim-step-caption {
+  .topbar,
+  .phone-top-overlay {
     display: none !important;
   }
 
-  .topbar {
-    height: auto;
-    min-height: 48px;
-    padding: 8px 12px;
-    gap: 8px;
-  }
-
-  .brand-name {
-    font-size: 13px;
-    white-space: nowrap;
-  }
-
-  .topbar-actions {
-    margin-left: auto;
-  }
-
-  .sim-play-btn {
-    padding: 7px 11px;
-    font-size: 12px;
-  }
-
-  .topbar-right {
+  /* Clean Floating Top Overlay Bar over Full-Bleed Map */
+  .mobile-float-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 6px;
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top, 0px));
+    left: 10px;
+    right: 10px;
+    z-index: 30;
+    pointer-events: none;
   }
 
-  .seg-item {
-    padding: 5px 8px;
-    font-size: 12px;
-  }
-
-  .ghost-action--stats {
-    padding: 6px 9px;
-    font-size: 12px;
-  }
-
-  .ghost-action--stats > span:first-child {
-    display: none;
-  }
-
-  /* Mobile Mode Bar: Общий вид | Пассажир | Водитель */
-  .mobile-view-bar {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-    padding: 6px 12px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+  .m-role-switch {
+    display: inline-flex;
+    padding: 3px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    border-radius: 999px;
+    box-shadow: var(--shadow-float);
+    pointer-events: auto;
     flex-shrink: 0;
   }
 
-  .mv-btn {
+  body[data-theme="evening"] .m-role-switch {
+    background: rgba(24, 25, 30, 0.92);
+  }
+
+  .m-role-btn {
     border: none;
     background: transparent;
-    padding: 7px 6px;
-    border-radius: 9px;
+    padding: 6px 10px;
+    border-radius: 999px;
     font-size: 12.5px;
     font-weight: 600;
     color: var(--ink-2);
     cursor: pointer;
-    min-block-size: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
   }
 
-  .mv-btn.is-active {
+  .m-role-btn.is-active {
     background: var(--ink);
     color: var(--surface);
   }
 
-  .mobile-sim-banner {
-    display: block;
-    padding: 6px 14px;
-    background: #21201F;
-    color: #FCE000;
-    font-size: 12px;
-    font-weight: 600;
-    text-align: center;
+  .m-driver-badge {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--pool-a);
+  }
+
+  .m-float-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    pointer-events: auto;
     flex-shrink: 0;
   }
 
-  /* Workspace Mobile Layout */
+  .m-icon-pill {
+    border: none;
+    height: 34px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    color: #21201F;
+    font-size: 11.5px;
+    font-weight: 600;
+    box-shadow: var(--shadow-float);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  body[data-theme="evening"] .m-icon-pill {
+    background: rgba(24, 25, 30, 0.92);
+    color: #F5F4F2;
+  }
+
+  .m-icon-pill--sim {
+    background: var(--yellow) !important;
+    color: #21201F !important;
+  }
+
+  .m-icon-pill--sim.is-running {
+    background: #21201F !important;
+    color: #FCE000 !important;
+  }
+
+  /* Mobile Sim Floating Step Pill */
+  .mobile-sim-toast {
+    display: block;
+    position: fixed;
+    top: calc(max(12px, env(safe-area-inset-top, 0px)) + 46px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 29;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(33, 32, 31, 0.92);
+    color: #FCE000;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: var(--shadow-float);
+  }
+
+  /* Full-Screen Mobile Workspace */
   .workspace {
     display: flex;
-    flex-direction: column;
     padding: 0;
     gap: 0;
+    height: 100dvh;
+    max-width: none;
+  }
+
+  /* Passenger View (Default on Mobile!) */
+  .workspace[data-mobile-view="passenger"] .device-driver { display: none; }
+  .workspace[data-mobile-view="passenger"] .device-passenger {
     flex: 1;
-    min-height: 0;
-    overflow: hidden;
+    width: 100%;
+    height: 100%;
   }
 
-  /* --- MODE 1: SPLIT (Driver Map Top 44% + Passenger Yandex Go Sheet Bottom 56%) --- */
-  .workspace[data-mobile-view="split"] {
-    flex-direction: column-reverse;
-  }
-
-  .workspace[data-mobile-view="split"] .device-driver {
-    flex: 0 0 43%;
-    min-height: 220px;
-  }
-
-  .workspace[data-mobile-view="split"] .driver-surface {
+  .phone-surface {
     border-radius: 0;
     border: none;
     box-shadow: none;
   }
 
-  .workspace[data-mobile-view="split"] .device-passenger {
-    flex: 1 1 57%;
+  .phone-map {
+    flex: 1;
     min-height: 0;
   }
 
-  .workspace[data-mobile-view="split"] .phone-surface {
-    border-radius: 22px 22px 0 0;
-    border: none;
-    box-shadow: 0 -10px 28px rgba(33, 32, 31, 0.14);
-    margin-top: -14px;
-    z-index: 4;
-  }
-
-  .workspace[data-mobile-view="split"] .phone-map {
-    display: none;
-  }
-
-  .workspace[data-mobile-view="split"] .y-sheet {
-    margin-top: 0;
-    border-radius: 22px 22px 0 0;
-    padding: 10px 14px max(12px, env(safe-area-inset-bottom, 0px));
+  .y-sheet {
+    border-radius: 26px 26px 0 0;
+    margin-top: -24px;
+    padding: 10px 18px max(18px, env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -12px 32px rgba(33, 32, 31, 0.12);
+    max-height: 62dvh;
     overflow-y: auto;
-    flex: 1;
-    gap: 10px;
   }
 
-  .workspace[data-mobile-view="split"] .mobile-ch-inline {
+  .mobile-ch-pills {
     display: inline-flex;
     padding: 3px;
     background: #F5F4F2;
@@ -1470,7 +1178,7 @@ body[data-theme="evening"] .driver-dock {
   .mch-btn {
     border: none;
     background: transparent;
-    padding: 5px 12px;
+    padding: 5px 11px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
@@ -1483,120 +1191,111 @@ body[data-theme="evening"] .driver-dock {
     color: #FFFFFF;
   }
 
-  /* Stack Pool Switcher cleanly on top row & Nav HUD below it — zero overlap! */
-  .driver-top-right {
-    top: 8px;
-    left: 10px;
-    right: 10px;
-    justify-content: space-between;
-    gap: 6px;
+  .y-select {
+    font-size: 16px;
   }
-  .pool-seg { padding: 3px; border-radius: 11px; }
-  .pool-btn { padding: 5px 8px; font-size: 11.5px; gap: 4px; }
-  .follow-btn { width: 32px; height: 32px; border-radius: 10px; }
 
-  .nav-pill {
-    top: 50px;
-    left: 10px;
-    padding: 7px 12px 7px 8px;
-    gap: 9px;
-    border-radius: 13px;
-    max-width: calc(100% - 20px);
-  }
-  .nav-arrow-box {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-  }
-  .nav-dist { font-size: 14.5px; }
-  .nav-street { font-size: 11px; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  .workspace[data-mobile-view="split"] .driver-dock { display: none; }
-  .workspace[data-mobile-view="split"] .reroute-pill {
-    top: auto;
-    bottom: 22px;
-    padding: 7px 12px 7px 9px;
-    border-radius: 12px;
-    max-width: calc(100% - 20px);
-    white-space: normal;
-  }
-  .workspace[data-mobile-view="split"] .reroute-copy strong { font-size: 12px; }
-  .workspace[data-mobile-view="split"] .reroute-copy span { font-size: 11px; }
-
-  /* --- MODE 2: PASSENGER FULLSCREEN --- */
-  .workspace[data-mobile-view="passenger"] .device-driver { display: none; }
-  .workspace[data-mobile-view="passenger"] .device-passenger { flex: 1; min-height: 0; }
-  .workspace[data-mobile-view="passenger"] .phone-surface {
-    border-radius: 0;
+  .y-btn-driver-jump {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 46px;
+    padding: 0 14px;
     border: none;
-    box-shadow: none;
-  }
-  .workspace[data-mobile-view="passenger"] .y-sheet {
-    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
-    overflow-y: auto;
+    border-radius: 14px;
+    background: #21201F;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
   }
 
-  /* --- MODE 3: DRIVER FULLSCREEN --- */
+  /* Driver View (Full-Bleed Yandex Pro on Mobile!) */
   .workspace[data-mobile-view="driver"] .device-passenger { display: none; }
-  .workspace[data-mobile-view="driver"] .device-driver { flex: 1; min-height: 0; }
-  .workspace[data-mobile-view="driver"] .driver-surface {
+  .workspace[data-mobile-view="driver"] .device-driver {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .driver-surface {
     border-radius: 0;
     border: none;
     box-shadow: none;
   }
-  .workspace[data-mobile-view="driver"] .driver-dock {
-    left: 10px;
-    right: 10px;
-    bottom: max(12px, env(safe-area-inset-bottom, 0px));
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 12px 14px;
+
+  /* Clean non-overlapping floating stack under mobile top bar */
+  .nav-pill {
+    top: calc(max(12px, env(safe-area-inset-top, 0px)) + 48px);
+    left: 12px;
+    right: 60px;
+    padding: 10px 14px 10px 10px;
+    gap: 11px;
+    border-radius: 16px;
   }
-  .workspace[data-mobile-view="driver"] .dock-right {
-    justify-content: space-between;
-    padding-top: 8px;
-    border-top: 1px solid var(--border);
+
+  .nav-arrow-box { width: 36px; height: 36px; border-radius: 10px; }
+  .nav-dist { font-size: 17px; }
+  .nav-street { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .driver-top-right {
+    top: calc(max(12px, env(safe-area-inset-top, 0px)) + 48px);
+    right: 12px;
+    left: auto;
   }
-  .workspace[data-mobile-view="driver"] .dock-stat { text-align: left; }
-  .workspace[data-mobile-view="driver"] .reroute-pill {
-    top: 106px;
+
+  /* Move pool switcher cleanly above the bottom dock on mobile Driver screen! */
+  .driver-top-right .pool-seg {
+    position: fixed;
+    left: 12px;
+    bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 196px);
+    z-index: 10;
+  }
+
+  .follow-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+  }
+
+  .reroute-pill {
+    top: calc(max(12px, env(safe-area-inset-top, 0px)) + 114px);
     max-width: calc(100% - 24px);
     white-space: normal;
   }
 
-  /* Prevent iOS Safari auto-zoom on selects & improve touch targets */
-  .y-select {
-    font-size: 16px;
+  .driver-dock {
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 13px 14px;
   }
-  .y-field {
-    height: 44px;
-  }
-  .y-cta {
-    height: 50px;
-    font-size: 15.5px;
-  }
-  .y-tariff {
-    padding: 9px 11px;
-  }
-  .y-tariff-icon {
-    margin-bottom: 3px;
-  }
-  .y-builder {
-    gap: 9px;
-  }
-  .y-active {
-    gap: 9px;
-  }
-}
 
-@media (pointer: coarse) {
-  .y-step-btn,
-  .y-swap,
-  .dialog-close {
-    min-width: 36px;
-    min-height: 36px;
+  .dock-reroute-btn {
+    display: inline-flex;
+    align-items: center;
+    border: none;
+    background: var(--yellow);
+    color: #21201F;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
   }
+
+  .dock-right {
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .dock-stat { text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {
